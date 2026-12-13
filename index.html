@@ -87,7 +87,7 @@ textarea{min-height:140px;resize:vertical;line-height:1.45}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .ctop{display:flex;align-items:center;gap:8px}
-.ttl{background:none;border:0;padding:0;text-align:left;font-weight:800;font-size:15px;letter-spacing:-.01em}
+.ttl{background:none;border:0;padding:0;text-align:left;font-weight:800;font-size:15px;letter-spacing:-.01em;color:light-dark(#1f5be0,#6b97ff)}
 .ttl small{font-weight:600;color:var(--mute);font-size:12px;margin-left:4px}
 .pill{margin-left:auto;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap}
 .pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
@@ -131,6 +131,18 @@ textarea{min-height:140px;resize:vertical;line-height:1.45}
 .sw{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px}
 .sw input{width:18px;min-height:18px;height:18px;accent-color:var(--acc)}
 pre.wa{white-space:pre-wrap;background:var(--panel2);border-radius:12px;padding:12px;font:13px/1.5 ui-monospace,monospace;max-height:280px;overflow:auto;margin:10px 0 0}
+/* ANIMASI KLIK */
+button{transition:transform .12s ease,filter .12s ease,background-color .2s ease}
+button:active{transform:scale(.94);filter:brightness(1.15)}
+.list li{transition:background-color .15s ease}
+.list li:active{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.card{animation:muncul .25s ease both}
+.mod:not(.hidden){animation:pudar .18s ease}
+.mod:not(.hidden) .sheet{animation:naik .25s cubic-bezier(.2,.9,.3,1.2)}
+#toast:not(.hidden){animation:naik .2s ease}
+@keyframes pudar{from{opacity:0}}
+@keyframes naik{from{transform:translateY(30px);opacity:0}}
+@keyframes muncul{from{transform:translateY(8px);opacity:0}}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;max-width:92vw;text-align:center}
 </style>
 <div class="mod hidden" id="mEntry"><form class="sheet" id="fEntry">
@@ -220,19 +232,19 @@ function persist(a){
   LS.set('jr_accs',accs);
 }
 function removeAcc(id){accs=accs.filter(a=>a.id!==id);if(DB)queue(id,()=>DB.doc('akun/'+id).delete());else LS.set('jr_accs',accs);render()}
-async function saveAuth(a){auth=a;if(DB)await DB.doc('config/auth').set(a);else LS.set('jr_auth',a)}
+async function saveAuth(a){auth=a;if(DB)await DB.doc('config/login').set(a);else LS.set('jr_login',a)}
 
 async function initStore(){
   let db=null;
   try{if(window.claude&&claude.use)db=await Promise.race([claude.use('db'),new Promise(r=>setTimeout(()=>r(null),9000))])}catch(e){db=null}
   if(db){
     try{
-      const s=await db.doc('config/auth').get();
+      const s=await db.doc('config/login').get();
       DB=db;auth=s.exists?s.data():null;
       DB.collection('akun').onSnapshot(sn=>{accs=sn.docs.map(d=>{const v=d.data();return{...v,id:v.id||d.id,entries:(v.entries||[]).map(e=>({...e}))}});render()},()=>toast('Koneksi data terputus'));
     }catch(e){DB=null}
   }
-  if(!DB){auth=LS.get('jr_auth',null);accs=LS.get('jr_accs',[])}
+  if(!DB){auth=LS.get('jr_login',null);accs=LS.get('jr_accs',[])}
 }
 
 /* ===== Login ===== */
@@ -245,7 +257,8 @@ function setupLoginUI(){
   $('#lbtn').textContent=first?'Buat & masuk':'Masuk';$('#lbtn').disabled=false;
 }
 function sessOK(){try{return sessionStorage.getItem('jr_s')===auth?.h}catch(e){return false}}
-function enter(){try{sessionStorage.setItem('jr_s',auth.h)}catch(e){}$('#login').classList.add('hidden');$('#app').classList.remove('hidden');render()}
+function enter(){try{sessionStorage.setItem('jr_s',auth.h)}catch(e){}$('#login').classList.add('hidden');$('#app').classList.remove('hidden');render();
+  /* TOMBOL BACK: siapkan riwayat */ history.replaceState({v:'base'},'');history.pushState({v:'home'},'')}
 $('#lform').addEventListener('submit',async ev=>{
   ev.preventDefault();const u=$('#lu').value.trim(),p=$('#lp').value;$('#lerr').textContent='';
   if(!auth){
@@ -317,9 +330,21 @@ $('#grid').addEventListener('click',ev=>{
 });
 
 /* ===== Modal ===== */
-const open=id=>$(id).classList.remove('hidden'),close=el=>el.closest('.mod').classList.add('hidden');
-document.querySelectorAll('.mod').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))m.classList.add('hidden')})});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mod').forEach(m=>m.classList.add('hidden'))});
+/* TOMBOL BACK: setiap popup dicatat di riwayat, jadi tombol kembali menutup popup dulu */
+const open=id=>{const m=$(id);if(!m.classList.contains('hidden'))return;m.classList.remove('hidden');history.pushState({v:m.id},'')};
+function closeMod(m){if(m.classList.contains('hidden'))return;if(history.state&&history.state.v===m.id)history.back();else m.classList.add('hidden')}
+const close=el=>closeMod(el.closest('.mod'));
+document.querySelectorAll('.mod').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))closeMod(m)})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mod:not(.hidden)').forEach(closeMod)});
+let exitArm=0;
+window.addEventListener('popstate',ev=>{
+  document.querySelectorAll('.mod').forEach(m=>m.classList.add('hidden'));
+  const v=ev.state&&ev.state.v;
+  if(v==='base'){
+    if(Date.now()-exitArm<2000){history.back();return}
+    exitArm=Date.now();toast('Tekan kembali sekali lagi untuk keluar');history.pushState({v:'home'},'');
+  }
+});
 
 /* Jadwal */
 const DURS=[[1,'1 jam'],[2,'2 jam'],[3,'3 jam'],[4,'4 jam'],[6,'6 jam'],[12,'12 jam'],[24,'24 jam'],[48,'2 hari']];
