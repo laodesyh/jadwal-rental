@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jadwal Rental Akun</title>
-<meta name="claude:search" content="Aplikasi pencatatan jadwal rental akun game dengan login admin. Status setiap akun (tersedia, dipakai, booking) diperbarui otomatis mengikuti jam WIB, lengkap dengan hitung mundur sisa waktu. Bisa menambah jadwal, mendeteksi bentrok, mengimpor dan menyalin teks jadwal untuk WhatsApp. Tampilan gelap berupa kartu per akun.">
+<meta name="claude:search" content="Aplikasi pencatatan jadwal rental akun game dengan login admin. Status setiap akun (tersedia, dipakai, booking) diperbarui otomatis mengikuti jam WIB, lengkap dengan hitung mundur sisa waktu. Bisa menambah jadwal, mendeteksi bentrok, mengimpor dan menyalin teks jadwal untuk WhatsApp. Tampilan gelap sederhana berupa daftar jadwal per akun.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -62,17 +62,11 @@ textarea{min-height:140px;resize:vertical;line-height:1.45}
 .clock span{font-size:11px;color:var(--mute)}
 .ibtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;font-size:18px;flex:none}
 .wrap{max-width:1240px;margin:0 auto;padding:12px 12px 90px}
-.hero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
-.stat b{display:block;font-size:21px;line-height:1;font-weight:800}
-.stat span{font-size:11px;line-height:1.25;color:var(--mute);display:block;margin-top:3px}
-.stat.ok b{color:var(--ok)}.stat.use b{color:var(--use)}.stat.book b{color:var(--book)}
-
 .tools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;align-items:center}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tab{min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:12.5px}
 .tab[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
-#q{flex:1 1 160px;min-height:36px;padding:5px 12px;border-radius:999px}
+.tab b{font-weight:800;margin-left:4px;opacity:.8}
 </style>
 <section id="app" class="hidden">
   <header><div class="hin">
@@ -81,56 +75,34 @@ textarea{min-height:140px;resize:vertical;line-height:1.45}
     <button class="ibtn" id="setBtn" aria-label="Pengaturan">⚙</button>
   </div></header>
   <div class="wrap">
-    <div class="hero">
-      <div class="stat ok"><b class="num" id="sOk">0</b><span>Tersedia sekarang</span></div>
-      <div class="stat use"><b class="num" id="sUse">0</b><span>Sedang dipakai</span></div>
-      <div class="stat book"><b class="num" id="sBook">0</b><span>Booking mendatang</span></div>
-      <div class="stat"><b class="num" id="sAll">0</b><span>Total akun</span></div>
-    </div>
     <div class="tools">
       <div class="tabs" id="tabs">
-        <button class="tab" data-f="all" aria-pressed="true">Semua</button>
-        <button class="tab" data-f="ok" aria-pressed="false">Tersedia</button>
-        <button class="tab" data-f="use" aria-pressed="false">Dipakai</button>
+        <button class="tab" data-f="all" aria-pressed="true">Semua<b class="num" id="cAll">0</b></button>
+        <button class="tab" data-f="ok" aria-pressed="false">Tersedia<b class="num" id="cOk">0</b></button>
+        <button class="tab" data-f="use" aria-pressed="false">Dipakai<b class="num" id="cUse">0</b></button>
       </div>
-      <input id="q" type="search" placeholder="Cari nomor akun / nama penyewa">
     </div>
 
 <style>
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.ctop{display:flex;align-items:flex-start;gap:8px;padding:11px 12px 0}
-.ctop h2{margin:0;font-size:17px;line-height:1.05;font-weight:800;letter-spacing:-.02em}
-.price{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--panel2);color:var(--mute)}
-.pill{margin-left:auto;font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ctop{display:flex;align-items:center;gap:8px}
+.ttl{background:none;border:0;padding:0;text-align:left;font-weight:800;font-size:15px;letter-spacing:-.01em}
+.ttl small{font-weight:600;color:var(--mute);font-size:12px;margin-left:4px}
+.pill{margin-left:auto;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap}
 .pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
 .pill.use{background:color-mix(in srgb,var(--use) 18%,transparent);color:var(--use)}
 .pill.off{background:var(--panel2);color:var(--mute)}
-.now{margin:9px 12px 0;padding:8px 10px;border-radius:10px;background:var(--panel2)}
-.now .who{font-weight:800;font-size:14px}
-.now .sub{font-size:11.5px;color:var(--mute)}
-.now.use{background:color-mix(in srgb,var(--use) 12%,var(--panel2))}
-.now.ok{background:color-mix(in srgb,var(--ok) 11%,var(--panel2))}
-.bar{height:4px;border-radius:9px;background:color-mix(in srgb,var(--ink) 10%,transparent);margin-top:7px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--use);border-radius:9px}
-.qa{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
-.qa button{min-height:30px;padding:3px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-size:12px;font-weight:700}
-.list{list-style:none;margin:8px 0 0;padding:0 6px}
-.list li{display:flex;align-items:center;gap:8px;padding:4px 6px;border-top:1px solid var(--line)}
-.list .t{font-weight:700;font-size:13px;white-space:nowrap}
-.list .n{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.list .d{display:block;font-size:11px;color:var(--mute);font-weight:500}
-.tag{font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px;white-space:nowrap}
-.tag.use{color:var(--use);background:color-mix(in srgb,var(--use) 15%,transparent)}
-.tag.book{color:var(--book);background:color-mix(in srgb,var(--book) 16%,transparent)}
-.tag.done{color:var(--mute);background:var(--panel2)}
-.tag.clash{color:#fff;background:var(--use)}
-.list li.done{opacity:.5}
-.list li.done .n{text-decoration:line-through}
-.mini{width:30px;height:30px;border-radius:8px;border:0;background:transparent;color:var(--mute);font-size:14px;flex:none}
-.cfoot{display:flex;gap:6px;padding:8px 12px 12px;margin-top:auto}
-.cfoot .btn{flex:1;min-height:34px;padding:5px 10px;font-size:12.5px}
-.empty{color:var(--mute);font-size:12.5px;padding:7px 6px;border-top:1px solid var(--line)}
+.sub{font-size:12px;color:var(--mute);margin-top:2px}
+.list{list-style:none;margin:6px 0 0;padding:0}
+.list li{display:flex;align-items:baseline;gap:8px;padding:5px 0;font-size:14px;border-top:1px solid var(--line);cursor:pointer}
+.list .t{font-weight:600;white-space:nowrap}
+.list .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list li.use .t,.list li.use .n{color:var(--use);font-weight:700}
+.list li.done{opacity:.4}
+.tag{font-size:10.5px;font-weight:700;white-space:nowrap;color:var(--book)}
+.tag.clash{color:var(--use)}
+.add{width:100%;margin-top:6px;min-height:34px;border:1px dashed var(--line);border-radius:8px;background:none;color:var(--mute);font-weight:700;font-size:12.5px}
 .blank{text-align:center;padding:50px 16px;color:var(--mute);border:1px dashed var(--line);border-radius:18px}
 .blank b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
 .fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--acc);color:#fff;font-weight:800;font-size:14px;box-shadow:0 10px 30px -8px color-mix(in srgb,var(--acc) 70%,transparent)}
@@ -176,6 +148,7 @@ pre.wa{white-space:pre-wrap;background:var(--panel2);border-radius:12px;padding:
     <div><label for="eM">Menit</label><input id="eM" type="number" min="0" max="59" inputmode="numeric" value="0"></div>
   </div>
   <div class="info num" id="eRes"></div>
+  <div class="chips hidden" id="eQuick" style="margin-top:10px"><button type="button" class="chip" id="qExt">+1 jam</button><button type="button" class="chip" id="qEnd">Selesai sekarang</button></div>
   <div class="warn hidden" id="eWarn"></div>
   <div class="acts"><button type="button" class="btn" data-close>Batal</button><button class="btn pri">Simpan</button></div>
 </form></div>
@@ -295,28 +268,23 @@ function info(a){
 }
 function render(){
   if($('#app').classList.contains('hidden'))return;
-  const now=Date.now(),qq=$('#q').value.trim().toLowerCase();
+  const now=Date.now();
   const list=[...accs].sort((a,b)=>a.no-b.no).map(a=>({a,i:info(a)}));
-  $('#sOk').textContent=list.filter(x=>x.i.status==='ok').length;
-  $('#sUse').textContent=list.filter(x=>x.i.status==='use').length;
-  $('#sBook').textContent=list.reduce((s,x)=>s+x.i.es.filter(e=>e.start>now).length,0);
-  $('#sAll').textContent=list.length;
+  $('#cAll').textContent=list.length;
+  $('#cOk').textContent=list.filter(x=>x.i.status==='ok').length;
+  $('#cUse').textContent=list.filter(x=>x.i.status==='use').length;
   $('#blank').classList.toggle('hidden',accs.length>0);
-  const shown=list.filter(({a,i})=>(filter==='all'||i.status===filter)&&(!qq||String(a.no)===qq||('akun '+a.no).includes(qq)||i.es.some(e=>e.name.toLowerCase().includes(qq))));
-  $('#grid').innerHTML=shown.map(({a,i})=>{
-    let box;
-    if(i.status==='off')box=`<div class="now"><div class="who">Maintenance</div><div class="sub">Akun dinonaktifkan sementara</div></div>`;
-    else if(i.cur){const c=i.cur,pc=Math.min(100,(now-c.start)/(c.end-c.start)*100);
-      box=`<div class="now use"><div class="who">${esc(c.name)}</div><div class="sub num">${whenLbl(c.start,now)} – ${whenLbl(c.end,now)} · sisa <b>${dur(c.end-now)}</b></div><div class="bar"><i style="width:${pc.toFixed(1)}%"></i></div>
-      <div class="qa"><button data-act="ext" data-a="${a.id}" data-e="${c.id}">+1 jam</button><button data-act="end" data-a="${a.id}" data-e="${c.id}">Selesaikan</button></div></div>`}
-    else box=`<div class="now ok"><div class="who">Siap disewa</div><div class="sub num">${i.next?'Kosong '+dur(i.next.start-now)+' lagi · berikutnya '+whenLbl(i.next.start,now)+' '+esc(i.next.name):'Tidak ada jadwal berikutnya'}</div></div>`;
-    const rows=i.es.map(e=>{const s=st(e);const tag=i.clash.has(e.id)&&s!=='done'?'<span class="tag clash">Bentrok</span>':s==='use'?'<span class="tag use">Dipakai</span>':s==='book'?'<span class="tag book">Booking</span>':'<span class="tag done">Selesai</span>';
-      const long=e.end-e.start>=12*HR||dayKey(e.start)!==dayKey(now)||dayKey(e.end)!==dayKey(now);
-      return `<li class="${s==='done'?'done':''}"><span class="t num">${hm(e.start)}–${hm(e.end)}</span><span class="n">${esc(e.name)}${long?`<span class="d">${cap(whenLbl(e.start,now))} → ${whenLbl(e.end,now)} · ${dur(e.end-e.start)}</span>`:''}</span>${tag}<button class="mini" aria-label="Ubah jadwal" data-act="edit" data-a="${a.id}" data-e="${e.id}">✎</button></li>`}).join('');
-    const pill=i.status==='off'?'<span class="pill off">Nonaktif</span>':i.status==='use'?'<span class="pill use">● Dipakai</span>':'<span class="pill ok">● Tersedia</span>';
-    return `<article class="card"><div class="ctop"><div><h2>Akun ${esc(a.no)}</h2><span class="price">Rp${esc(a.price)}</span>${a.note?` <span class="price">${esc(a.note)}</span>`:''}</div>${pill}</div>${box}
-      <ul class="list">${rows||'<li class="empty">Belum ada jadwal</li>'}</ul>
-      <div class="cfoot"><button class="btn" data-act="acc" data-a="${a.id}">Ubah akun</button><button class="btn pri" data-act="add" data-a="${a.id}">+ Jadwal</button></div></article>`}).join('');
+  $('#grid').innerHTML=list.filter(({i})=>filter==='all'||i.status===filter).map(({a,i})=>{
+    const sub=i.status==='off'?'Maintenance':i.cur?`Dipakai ${esc(i.cur.name)} · sisa ${dur(i.cur.end-now)}`:i.next?`Kosong · berikutnya ${whenLbl(i.next.start,now)}`:'Kosong';
+    const pill=i.status==='off'?'<span class="pill off">Nonaktif</span>':i.status==='use'?'<span class="pill use">Dipakai</span>':'<span class="pill ok">Tersedia</span>';
+    const rows=i.es.map(e=>{const s=st(e);
+      const long=e.end-e.start>=12*HR;
+      const t=long?`${esc(e.name)} ${durWA(e.end-e.start)} - ${HARI[w(e.end).getUTCDay()]} ${hm(e.end)}`:'';
+      const tag=i.clash.has(e.id)&&s!=='done'?'<span class="tag clash">bentrok</span>':s==='book'?'<span class="tag">booking</span>':'';
+      return `<li class="${s}" data-act="edit" data-a="${a.id}" data-e="${e.id}">${long?`<span class="n">${t}</span>`:`<span class="t num">${hm(e.start)} - ${hm(e.end)}</span><span class="n">${esc(e.name)}</span>`}${tag}</li>`}).join('');
+    return `<article class="card"><div class="ctop"><button class="ttl" data-act="acc" data-a="${a.id}">AKUN ${esc(a.no)}<small>Rp${esc(a.price)}</small></button>${pill}</div>
+      <div class="sub num">${sub}</div><ul class="list">${rows}</ul>
+      <button class="add" data-act="add" data-a="${a.id}">+ Tambah jadwal</button></article>`}).join('');
 }
 
 /* ===== Jam & koreksi otomatis ===== */
@@ -337,7 +305,6 @@ setInterval(tick,1000);
 
 /* ===== Aksi kartu ===== */
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;filter=b.dataset.f;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-pressed',t===b));render()});
-$('#q').addEventListener('input',render);
 $('#grid').addEventListener('click',ev=>{
   const b=ev.target.closest('[data-act]');if(!b)return;
   const a=accs.find(x=>x.id===b.dataset.a);if(!a)return;const e=a.entries?.find(x=>x.id===b.dataset.e);
@@ -382,9 +349,12 @@ function openEntry(a,e){
   $('#eDate').value=ymd(st0);$('#eTime').value=hm(st0).replace('.',':');
   setDur(e?e.end-e.start:HR);
   let del=$('#eDel');if(del)del.remove();
+  $('#eQuick').classList.toggle('hidden',!(e&&e.start<=now&&now<e.end));
   if(e){del=document.createElement('button');del.type='button';del.className='btn';del.id='eDel';del.textContent='Hapus';del.onclick=()=>{a.entries=a.entries.filter(x=>x.id!==e.id);persist(a);render();close(del);toast('Jadwal dihapus')};$('#fEntry .acts').prepend(del)}
   open('#mEntry');setTimeout(()=>$('#eName').focus(),50);
 }
+$('#qExt').addEventListener('click',()=>{const e=editAcc.entries.find(x=>x.id===editEnt.id);e.end+=HR;persist(editAcc);render();close($('#qExt'));toast('Diperpanjang 1 jam')});
+$('#qEnd').addEventListener('click',()=>{const e=editAcc.entries.find(x=>x.id===editEnt.id);e.end=Date.now();persist(editAcc);render();close($('#qEnd'));toast(`Akun ${editAcc.no} sekarang tersedia`)});
 $('#fEntry').addEventListener('submit',ev=>{
   ev.preventDefault();const v=entryVals();const name=$('#eName').value.trim().replace(/\s+/g,' ');
   if(!v||!name)return;if(durMs<MIN){toast('Durasi belum diisi');return}
@@ -419,7 +389,7 @@ function waText(){
     t+=`\nJADWAL AKUN ${a.no} (Rp${a.price})${i.status==='ok'?' ✅':i.status==='off'?' ⛔':''}\n`;
     const es=i.es.filter(e=>e.end>now);
     if(!es.length)t+=a.off?'maintenance\n':'kosong, siap disewa\n';
-    es.forEach(e=>{const long=e.end-e.start>=12*HR||dayKey(e.end)!==dayKey(now);
+    es.forEach(e=>{const long=e.end-e.start>=12*HR;
       t+=(long?`${e.name} ${durWA(e.end-e.start)} - ${HARI[w(e.end).getUTCDay()]} ${hm(e.end)}`:`${hm(e.start)} - ${hm(e.end)} ${e.name}`)+(e.start>now?' (booking)':'')+'\n'})});
   return t.trim();
 }
