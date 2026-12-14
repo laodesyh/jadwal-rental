@@ -9,7 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3f3f5,#08090c);--panel:light-dark(#ffffff,#15171d);--panel2:light-dark(#ebecef,#1d2028);--line:light-dark(#dcdde2,#262a33);--ink:light-dark(#16181d,#eef0f4);--mute:light-dark(#62656e,#8b91a0);--acc:#2f6bff;--ok:light-dark(#0e9f6e,#34d399);--use:light-dark(#e0412a,#ff6b57);--book:light-dark(#b7791f,#f6c35b)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f5,#08090c);--panel:light-dark(#ffffff,#15171d);--panel2:light-dark(#ebecef,#1d2028);--line:light-dark(#dcdde2,#262a33);--ink:light-dark(#16181d,#eef0f4);--mute:light-dark(#62656e,#8b91a0);--acc:#2f6bff;--ok:light-dark(#1f5be0,#6b97ff);--use:light-dark(#1f5be0,#6b97ff);--book:light-dark(#1f5be0,#6b97ff);
+  /* SKALA HURUF GOLDEN RATIO: dasar 13px, naik/turun x1.272 (akar phi) dan x1.618 (phi) */
+  --t0:10.2px;--t1:13px;--t2:16.5px;--t3:21px;--t4:34px;--blue:light-dark(#1f5be0,#6b97ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:radial-gradient(130% 55% at 50% -8%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 62%) fixed,linear-gradient(180deg,var(--bg),light-dark(#e6e7eb,#000) ) fixed;min-height:100vh;color:var(--ink);font:14px/1.45 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -26,17 +28,17 @@ button{cursor:pointer}
 <style>
 #login{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
 .lbox{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px 22px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.01em}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:var(--t2);letter-spacing:-.01em}
 .logo i{width:38px;height:38px;border-radius:11px;background:var(--acc);display:grid;place-items:center;color:#fff;font-style:normal;font-size:18px}
-.lbox h1{font-size:24px;line-height:1.1;margin:22px 0 6px;letter-spacing:-.02em}
-.lbox p{margin:0 0 20px;color:var(--mute);font-size:15px}
-label{display:block;font-size:12px;font-weight:600;color:var(--mute);margin:10px 0 5px}
+.lbox h1{font-size:var(--t4);line-height:1.1;font-weight:800;margin:22px 0 6px;letter-spacing:-.02em}
+.lbox p{margin:0 0 20px;color:var(--mute);font-size:var(--t1);font-weight:400}
+label{display:block;font-size:var(--t0);font-weight:600;color:var(--mute);margin:10px 0 5px}
 input,select,textarea{width:100%;min-height:40px;padding:7px 12px;font-size:16px;background:var(--panel2);border:1px solid var(--line);border-radius:12px}
 textarea{min-height:140px;resize:vertical;line-height:1.45}
-.btn{min-height:40px;padding:7px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-weight:700;font-size:13.5px}
+.btn{min-height:40px;padding:7px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-weight:700;font-size:var(--t1)}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn.full{width:100%;margin-top:20px}
-.err{color:var(--use);font-size:14px;margin-top:10px;min-height:20px}
+.err{color:var(--blue);font-size:var(--t1);margin-top:10px;min-height:20px}
 </style>
 <section id="login">
   <form class="lbox" id="lform" autocomplete="on">
@@ -56,15 +58,15 @@ textarea{min-height:140px;resize:vertical;line-height:1.45}
 <style>
 #app header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .hin{max-width:1240px;margin:0 auto;padding:7px 12px;display:flex;align-items:center;gap:10px}
-.hin .logo{font-size:15px}.hin .logo i{width:28px;height:28px;font-size:13px;border-radius:8px}
+.hin .logo{font-size:var(--t2)}.hin .logo i{width:28px;height:28px;font-size:13px;border-radius:8px}
 .clock{margin-left:auto;text-align:right;line-height:1.15}
-.clock b{display:block;font-size:17px;font-weight:800;letter-spacing:-.01em}
-.clock span{font-size:11px;color:var(--mute)}
+.clock b{display:block;font-size:var(--t1);font-weight:700;letter-spacing:.01em}
+.clock span{font-size:var(--t0);font-weight:400;color:var(--mute)}
 .ibtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;font-size:18px;flex:none}
 .wrap{max-width:1240px;margin:0 auto;padding:12px 12px 90px}
 .tools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;align-items:center}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tab{min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:12.5px}
+.tab{min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:var(--t1)}
 .tab[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 .tab b{font-weight:800;margin-left:4px;opacity:.8}
 </style>
@@ -87,25 +89,26 @@ textarea{min-height:140px;resize:vertical;line-height:1.45}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .ctop{display:flex;align-items:center;gap:8px}
-.ttl{background:none;border:0;padding:0;text-align:left;font-weight:800;font-size:19px;letter-spacing:-.01em;color:light-dark(#1f5be0,#6b97ff);-webkit-text-stroke:.3px currentColor}
-.ttl small{font-weight:600;color:var(--mute);font-size:12px;margin-left:4px}
-.pill{margin-left:auto;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap}
-.pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
-.pill.use{background:color-mix(in srgb,var(--use) 18%,transparent);color:var(--use)}
+.ttl{background:none;border:0;padding:0;text-align:left;font-weight:800;font-size:var(--t3);line-height:1.2;letter-spacing:-.01em;color:var(--blue)}
+.ttl small{font-weight:600;color:var(--mute);font-size:var(--t1);margin-left:6px;letter-spacing:0}
+.pill{margin-left:auto;font-size:var(--t0);font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+/* label status: Tersedia = biru penuh, Dipakai = garis biru */
+.pill.ok{background:var(--acc);color:#fff}
+.pill.use{background:none;color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue)}
 .pill.off{background:var(--panel2);color:var(--mute)}
-.sub{font-size:12px;color:var(--mute);margin-top:2px}
+.sub{font-size:var(--t0);font-weight:400;color:var(--mute);margin-top:2px;line-height:1.618}
 .list{list-style:none;margin:6px 0 0;padding:0}
-.list li{display:flex;align-items:baseline;gap:8px;padding:5px 0;font-size:14px;border-top:1px solid var(--line);cursor:pointer}
-.list .t{font-weight:600;white-space:nowrap}
+.list li{display:flex;align-items:baseline;gap:10px;padding:6px 0;font-size:var(--t1);line-height:1.4;border-top:1px solid var(--line);cursor:pointer}
+.list .t{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.list .n{font-weight:400}
 .list .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.list li.use .t,.list li.use .n{color:var(--use);font-weight:700}
+.list li.use .t,.list li.use .n{color:var(--blue);font-weight:700}
 .list li.done{opacity:.4}
-.tag{font-size:10.5px;font-weight:700;white-space:nowrap;color:var(--book)}
-.tag.clash{color:var(--use)}
-.add{width:100%;margin-top:6px;min-height:34px;border:1px dashed var(--line);border-radius:8px;background:none;color:var(--mute);font-weight:700;font-size:12.5px}
+.tag{font-size:var(--t0);font-weight:600;white-space:nowrap;color:var(--blue)}
+.add{width:100%;margin-top:6px;min-height:34px;border:1px dashed var(--line);border-radius:8px;background:none;color:var(--blue);font-weight:600;font-size:var(--t1)}
 .blank{text-align:center;padding:50px 16px;color:var(--mute);border:1px dashed var(--line);border-radius:18px}
-.blank b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
-.fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--acc);color:#fff;font-weight:800;font-size:14px;box-shadow:0 10px 30px -8px color-mix(in srgb,var(--acc) 70%,transparent)}
+.blank b{display:block;color:var(--ink);font-size:var(--t3);margin-bottom:6px}
+.fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--acc);color:#fff;font-weight:800;font-size:var(--t1);box-shadow:0 10px 30px -8px color-mix(in srgb,var(--acc) 70%,transparent)}
 </style>
     <div class="grid" id="grid"></div>
     <div class="blank hidden" id="blank"><b>Belum ada akun</b>Tambah akun satu per satu, atau impor langsung dari teks jadwal WhatsApp lewat ⚙ Pengaturan.</div>
@@ -117,18 +120,19 @@ textarea{min-height:140px;resize:vertical;line-height:1.45}
 .mod{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 .sheet{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:var(--panel);border-radius:18px 18px 0 0;padding:16px 14px calc(20px + env(safe-area-inset-bottom));border:1px solid var(--line)}
 @media(min-width:640px){.mod{align-items:center}.sheet{border-radius:22px}}
-.sheet h3{margin:0 0 4px;font-size:18px;letter-spacing:-.01em}
-.sheet .hint{font-size:12px;color:var(--mute);margin:4px 0 0}
+.sheet h3{margin:0 0 4px;font-size:var(--t3);font-weight:800;letter-spacing:-.01em}
+.sheet .hint{font-size:var(--t0);color:var(--mute);margin:4px 0 0}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tline{display:flex;gap:8px;align-items:center}.tline input{flex:1;font-size:20px;font-weight:700;letter-spacing:.04em;text-align:center}.tline .chip{min-height:40px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{min-height:32px;padding:3px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);font-weight:700;font-size:12.5px}
+.chip{min-height:32px;padding:3px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);font-weight:600;font-size:var(--t1)}
 .chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .acts{display:flex;gap:6px;margin-top:14px}.acts .btn{flex:1}
-.warn{margin-top:10px;padding:8px 10px;border-radius:10px;font-size:12.5px;background:color-mix(in srgb,var(--use) 14%,transparent);color:var(--use);font-weight:600}
-.info{margin-top:10px;padding:8px 10px;border-radius:10px;font-size:12.5px;background:var(--panel2)}
+.warn{margin-top:10px;padding:8px 10px;border-radius:10px;font-size:var(--t1);background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--blue);font-weight:600}
+.info{margin-top:10px;padding:8px 10px;border-radius:10px;font-size:var(--t1);background:var(--panel2)}
 .sec{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
-.sec h4{margin:0 0 4px;font-size:14px}
-.sw{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px}
+.sec h4{margin:0 0 4px;font-size:var(--t2);font-weight:700}
+.sw{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:var(--t1)}
 .sw input{width:18px;min-height:18px;height:18px;accent-color:var(--acc)}
 pre.wa{white-space:pre-wrap;background:var(--panel2);border-radius:12px;padding:12px;font:13px/1.5 ui-monospace,monospace;max-height:280px;overflow:auto;margin:10px 0 0}
 /* ANIMASI KLIK */
@@ -143,16 +147,18 @@ button:active{transform:scale(.94);filter:brightness(1.15)}
 @keyframes pudar{from{opacity:0}}
 @keyframes naik{from{transform:translateY(30px);opacity:0}}
 @keyframes muncul{from{transform:translateY(8px);opacity:0}}
-#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;max-width:92vw;text-align:center}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:var(--t1);max-width:92vw;text-align:center}
 </style>
 <div class="mod hidden" id="mEntry"><form class="sheet" id="fEntry">
   <h3 id="eTitle">Tambah jadwal</h3><p class="hint" id="eSub"></p>
-  <label for="eName">Nama penyewa</label><input id="eName" required placeholder="mis. rehan / buyer 0395">
-  <div class="row2">
-    <div><label for="eDate">Tanggal mulai</label><input id="eDate" type="date" required></div>
-    <div><label for="eTime">Jam mulai (WIB)</label><input id="eTime" type="time" required></div>
-  </div>
-  <div class="chips" style="margin-top:8px"><button type="button" class="chip" id="eNow">Mulai sekarang</button></div>
+  <label for="eName">Nama penyewa</label><input id="eName" required placeholder="contoh: rehan atau buyer 0395">
+  <!-- INPUT JAM SEDERHANA: pilih hari lewat tombol, jam cukup diketik -->
+  <input id="eDate" type="hidden">
+  <label>Hari mulai</label>
+  <div class="chips" id="eDay"><button type="button" class="chip" data-d="0">Hari ini</button><button type="button" class="chip" data-d="1">Besok</button><button type="button" class="chip" data-d="2">Lusa</button></div>
+  <label for="eTime">Jam mulai (WIB)</label>
+  <div class="tline"><input id="eTime" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="contoh 14.30" required><button type="button" class="chip" id="eNow">Sekarang</button></div>
+  <p class="hint">Ketik saja angkanya: 1430 → 14.30, 930 → 09.30, 8 → 08.00</p>
   <label>Durasi</label>
   <div class="chips" id="eDur"></div>
   <div class="row2" style="margin-top:8px">
@@ -169,9 +175,9 @@ button:active{transform:scale(.94);filter:brightness(1.15)}
   <h3 id="aTitle">Tambah akun</h3>
   <div class="row2">
     <div><label for="aNo">Nomor akun</label><input id="aNo" type="number" min="0" inputmode="numeric" required></div>
-    <div><label for="aPrice">Harga / jam</label><input id="aPrice" placeholder="mis. 3k" required></div>
+    <div><label for="aPrice">Harga per jam</label><input id="aPrice" placeholder="contoh 3000" inputmode="numeric" required></div>
   </div>
-  <label for="aNote">Catatan (opsional)</label><input id="aNote" placeholder="mis. skin lengkap, level 70">
+  <label for="aNote">Catatan (opsional)</label><input id="aNote" placeholder="contoh: skin lengkap, level 70">
   <label class="sw"><input type="checkbox" id="aOff"> Nonaktifkan sementara (maintenance)</label>
   <div class="acts"><button type="button" class="btn" id="aDel">Hapus akun</button><button type="button" class="btn" data-close>Batal</button><button class="btn pri">Simpan</button></div>
 </form></div>
@@ -181,7 +187,7 @@ button:active{transform:scale(.94);filter:brightness(1.15)}
   <button class="btn pri full hidden" id="oldUp" style="margin-top:12px">Pindahkan data lama dari HP ini ke online</button>
   <div class="sec"><h4>Salin jadwal untuk WhatsApp</h4><p class="hint">Format seperti catatan biasa, status ✅ dan (booking) terisi otomatis.</p>
     <pre class="wa" id="waTxt"></pre><div class="acts"><button class="btn pri" id="waCopy">Salin teks</button></div></div>
-  <div class="sec"><h4>Impor dari teks jadwal</h4><p class="hint">Tempel catatan lama, mis. “JADWAL AKUN 6 (RP3K)” lalu baris “10.16 - 11.16 ryan” atau “andika 24 jam - minggu 20.40”. Jam dianggap hari ini (WIB).</p>
+  <div class="sec"><h4>Impor dari teks jadwal</h4><p class="hint">Tempel catatan lama, contohnya “JADWAL AKUN 6 (RP3K)” lalu baris “10.16 - 11.16 ryan” atau “andika 24 jam - minggu 20.40”. Jam dianggap hari ini (WIB).</p>
     <textarea id="impTxt" placeholder="Tempel teks di sini"></textarea><div class="info hidden" id="impRes"></div>
     <div class="acts"><button class="btn" id="impChk">Periksa</button><button class="btn pri" id="impGo" disabled>Impor</button></div></div>
   <div class="sec"><h4>Otomatis</h4>
@@ -216,8 +222,8 @@ const FIREBASE_CONFIG = {
   appId: "1:420729923786:web:99becde64537a2e7326c33"
 };
 /* Username login otomatis ditambah domain ini menjadi email Firebase.
-   Contoh: username "admin"  ->  akun Firebase "admin@jadwal.app"        */
-const DOMAIN_LOGIN = "jadwal.app";
+   Contoh: username "admin"  ->  akun Firebase "admin@laode.id"        */
+const DOMAIN_LOGIN = "laode.id";
 </script>
 <script>
 {
@@ -238,8 +244,13 @@ const dayKey=ms=>Math.floor((ms+OFF)/864e5);
 const fromWIB=(date,time)=>{const[y,m,d]=date.split('-').map(Number);const[h,mi]=time.split(':').map(Number);return Date.UTC(y,m-1,d,h,mi)-OFF};
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function whenLbl(ms,now){const dd=dayKey(ms)-dayKey(now);const t=hm(ms);if(dd===0)return t;if(dd===1)return 'besok '+t;if(dd===-1)return 'kemarin '+t;return HARI[w(ms).getUTCDay()]+' '+t}
-function dur(ms){ms=Math.max(0,ms);const m=Math.round(ms/MIN);const d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;if(d)return d+'h '+h+'j';if(h)return h+'j '+(mm?mm+'m':'');return mm+'m'}
-function durWA(ms){const h=Math.round(ms/HR);return h%24===0&&h>=48?(h/24)+'h':h+' jam'}
+function dur(ms){ms=Math.max(0,ms);const m=Math.round(ms/MIN);const d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;if(d)return d+' hari'+(h?' '+h+' jam':'');if(h)return h+' jam'+(mm?' '+mm+' menit':'');return mm+' menit'}
+/* HARGA: "3k", "3.5k", "3000", "3.000" -> 3000 ; tampil "Rp3.000" */
+function hargaAngka(p){p=String(p??'').trim().toLowerCase().replace(/^rp\.?\s*/,'').replace(/\s/g,'');if(!p)return 0;
+  if(p.endsWith('k'))return Math.round(parseFloat(p.slice(0,-1).replace(',','.'))*1000)||0;
+  return parseInt(p.replace(/[.,]/g,''),10)||0}
+const rp=p=>'Rp'+hargaAngka(p).toLocaleString('id-ID');
+function durWA(ms){const h=Math.round(ms/HR);return h%24===0&&h>=48?(h/24)+' hari':h+' jam'}
 
 /* ===== State ===== */
 let accs=[], auth=null, DB=null, FB=null, filter='all', editAcc=null, editEnt=null, durMs=HR;
@@ -301,7 +312,7 @@ $('#lform').addEventListener('submit',async ev=>{
     catch(e){$('#lerr').textContent=/network/i.test(e.code||'')?'Tidak ada koneksi internet.':'Username atau password salah.'}
     $('#lbtn').disabled=false;$('#lbtn').textContent='Masuk';return}
   if(!auth){
-    if(u.length<3||p.length<4){$('#lerr').textContent='Username min. 3 huruf, password min. 4 karakter.';return}
+    if(u.length<3||p.length<4){$('#lerr').textContent='Username minimal 3 huruf, password minimal 4 karakter.';return}
     if(p!==$('#lp2').value){$('#lerr').textContent='Password tidak sama.';return}
     await saveAuth({u,h:await hash(u,p)});enter();return;
   }
@@ -332,9 +343,9 @@ function render(){
     const rows=i.es.map(e=>{const s=st(e);
       const long=e.end-e.start>=12*HR;
       const t=long?`${esc(e.name)} ${durWA(e.end-e.start)} - ${HARI[w(e.end).getUTCDay()]} ${hm(e.end)}`:'';
-      const tag=i.clash.has(e.id)&&s!=='done'?'<span class="tag clash">bentrok</span>':s==='book'?'<span class="tag">booking</span>':'';
+      const tag=i.clash.has(e.id)&&s!=='done'?'<span class="tag">⚠ bentrok</span>':s==='book'?'<span class="tag">booking</span>':'';
       return `<li class="${s}" data-act="edit" data-a="${a.id}" data-e="${e.id}">${long?`<span class="n">${t}</span>`:`<span class="t num">${hm(e.start)} - ${hm(e.end)}</span><span class="n">${esc(e.name)}</span>`}${tag}</li>`}).join('');
-    return `<article class="card"><div class="ctop"><button class="ttl" data-act="acc" data-a="${a.id}">AKUN ${esc(a.no)}<small>Rp${esc(a.price)}</small></button>${pill}</div>
+    return `<article class="card"><div class="ctop"><button class="ttl" data-act="acc" data-a="${a.id}">AKUN ${esc(a.no)}<small>${esc(rp(a.price))}</small></button>${pill}</div>
       <div class="sub num">${sub}</div><ul class="list">${rows}</ul>
       <button class="add" data-act="add" data-a="${a.id}">+ Tambah jadwal</button></article>`}).join('');
 }
@@ -391,11 +402,23 @@ $('#eDur').innerHTML=DURS.map(([h,l])=>`<button type="button" class="chip" data-
 function setDur(ms){durMs=ms;$('#eH').value=Math.floor(ms/HR);$('#eM').value=Math.round(ms%HR/MIN);document.querySelectorAll('#eDur .chip').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.h*HR===ms));calcEntry()}
 $('#eDur').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)setDur(+c.dataset.h*HR)});
 ['#eH','#eM'].forEach(s=>$(s).addEventListener('input',()=>{durMs=((+$('#eH').value||0)*60+(+$('#eM').value||0))*MIN;document.querySelectorAll('#eDur .chip').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.h*HR===durMs));calcEntry()}));
-['#eDate','#eTime','#eName'].forEach(s=>$(s).addEventListener('input',calcEntry));
-$('#eNow').addEventListener('click',()=>{const n=Date.now();$('#eDate').value=ymd(n);$('#eTime').value=hm(n).replace('.',':');calcEntry()});
-function entryVals(){if(!$('#eDate').value||!$('#eTime').value)return null;const start=fromWIB($('#eDate').value,$('#eTime').value);return{start,end:start+durMs}}
+/* Jam diketik bebas: "1430", "14.30", "14:30", "930", "8" -> {h,m} */
+function parseJam(v){v=String(v).trim().replace(/[.:,\s]/g,'.');let h,m;
+  if(v.includes('.')){[h,m]=v.split('.');m=(m||'0').padEnd(2,'0').slice(0,2)}
+  else if(/^\d{1,2}$/.test(v)){h=v;m='0'}
+  else if(/^\d{3,4}$/.test(v)){h=v.slice(0,-2);m=v.slice(-2)}
+  else return null;
+  h=+h;m=+m;if(!(h>=0&&h<24&&m>=0&&m<60)||isNaN(h)||isNaN(m))return null;return{h,m}}
+const jamTxt=j=>p2(j.h)+'.'+p2(j.m);
+function setDay(date){$('#eDate').value=date;const t=dayKey(fromWIB(ymd(Date.now()),'0:0'));document.querySelectorAll('#eDay .chip').forEach(c=>c.setAttribute('aria-pressed',ymd(Date.now()+(+c.dataset.d)*864e5)===date))}
+$('#eDay').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){setDay(ymd(Date.now()+(+c.dataset.d)*864e5));calcEntry()}});
+$('#eTime').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^0-9.:,]/g,'');calcEntry()});
+$('#eTime').addEventListener('blur',e=>{const j=parseJam(e.target.value);if(j)e.target.value=jamTxt(j)});
+$('#eName').addEventListener('input',calcEntry);
+$('#eNow').addEventListener('click',()=>{const n=Date.now();setDay(ymd(n));$('#eTime').value=hm(n);calcEntry()});
+function entryVals(){const j=parseJam($('#eTime').value);if(!$('#eDate').value||!j)return null;const start=fromWIB($('#eDate').value,j.h+':'+j.m);return{start,end:start+durMs}}
 function calcEntry(){
-  const v=entryVals(),now=Date.now();if(!v){$('#eRes').textContent='';return}
+  const v=entryVals(),now=Date.now();if(!v){$('#eRes').textContent=$('#eTime').value?'Format jam belum benar, contoh 14.30':'';$('#eWarn').classList.add('hidden');return}
   const s=now<v.start?'Booking (belum mulai)':now<v.end?'Langsung aktif — sedang dipakai':'Sudah lewat (tercatat selesai)';
   $('#eRes').innerHTML=`Selesai: <b>${cap(whenLbl(v.end,now))}</b> · ${dur(v.end-v.start)}<br><span style="color:var(--mute)">Status otomatis: ${s}</span>`;
   const cl=(editAcc.entries||[]).filter(e=>e.id!==editEnt?.id&&e.start<v.end&&v.start<e.end&&e.end>now);
@@ -405,12 +428,12 @@ function calcEntry(){
 function openEntry(a,e){
   editAcc=a;editEnt=e||null;const now=Date.now();
   $('#eTitle').textContent=(e?'Ubah jadwal':'Tambah jadwal')+' · Akun '+a.no;
-  $('#eSub').textContent='Harga Rp'+a.price;
+  $('#eSub').textContent='Harga '+rp(a.price)+' per jam';
   $('#eName').value=e?e.name:'';
   // default mulai: sekarang, atau setelah sewa terakhir yang masih berjalan
   const busy=(a.entries||[]).filter(x=>x.end>now&&x.start<=now).map(x=>x.end);
   const st0=e?e.start:(busy.length?Math.max(...busy):now);
-  $('#eDate').value=ymd(st0);$('#eTime').value=hm(st0).replace('.',':');
+  setDay(ymd(st0));$('#eTime').value=hm(st0);
   setDur(e?e.end-e.start:HR);
   let del=$('#eDel');if(del)del.remove();
   $('#eQuick').classList.toggle('hidden',!(e&&e.start<=now&&now<e.end));
@@ -431,13 +454,12 @@ $('#fEntry').addEventListener('submit',ev=>{
 function openAcc(a){
   editAcc=a||null;$('#aTitle').textContent=a?'Ubah Akun '+a.no:'Tambah akun';
   $('#aNo').value=a?a.no:(accs.length?Math.max(...accs.map(x=>+x.no||0))+1:1);
-  $('#aPrice').value=a?a.price:'3k';$('#aNote').value=a?.note||'';$('#aOff').checked=!!a?.off;
+  $('#aPrice').value=a?hargaAngka(a.price):3000;$('#aNote').value=a?.note||'';$('#aOff').checked=!!a?.off;
   $('#aDel').classList.toggle('hidden',!a);open('#mAcc');
 }
 $('#addAcc').addEventListener('click',()=>openAcc(null));
 $('#fAcc').addEventListener('submit',ev=>{
-  ev.preventDefault();const no=+$('#aNo').value;let price=$('#aPrice').value.trim().replace(/^rp\.?\s*/i,'').toLowerCase();
-  if(/^\d+$/.test(price)&&+price>=1000)price=(+price/1000)+'k';
+  ev.preventDefault();const no=+$('#aNo').value;const price=hargaAngka($('#aPrice').value);if(!price){toast('Harga belum diisi');return}
   if(accs.some(x=>+x.no===no&&x!==editAcc)){toast('Nomor akun '+no+' sudah ada');return}
   const a=editAcc||{id:uid(),entries:[]};Object.assign(a,{no,price,note:$('#aNote').value.trim(),off:$('#aOff').checked});
   if(!editAcc)accs.push(a);persist(a);render();close(ev.target);toast('Akun tersimpan');
@@ -450,7 +472,7 @@ function waText(){
   const now=Date.now();const d=w(now);
   let t=`JAM WAKTU INDONESIA BARAT (WIB)\nUpdate ${cap(HARI[d.getUTCDay()])} ${hm(now)}\n`;
   [...accs].sort((a,b)=>a.no-b.no).forEach(a=>{const i=info(a);
-    t+=`\nJADWAL AKUN ${a.no} (Rp${a.price})${i.status==='ok'?' ✅':i.status==='off'?' ⛔':''}\n`;
+    t+=`\nJADWAL AKUN ${a.no} (${rp(a.price)})${i.status==='ok'?' ✅':i.status==='off'?' ⛔':''}\n`;
     const es=i.es.filter(e=>e.end>now);
     if(!es.length)t+=a.off?'maintenance\n':'kosong, siap disewa\n';
     es.forEach(e=>{const long=e.end-e.start>=12*HR;
@@ -466,7 +488,7 @@ function parseTxt(txt){
   const now=Date.now(),today=ymd(now),out=[],bad=[];let cur=null;
   for(let raw of txt.split(/\n/)){const l=raw.trim();if(!l)continue;
     let m=l.match(/jadwal\s*akun\s*(\d+)\s*(?:\(\s*rp\.?\s*([\d.,]+\s*k?)\s*\))?/i);
-    if(m){cur={no:+m[1],price:(m[2]||'').replace(/\s/g,'').toLowerCase()||'3k',entries:[]};out.push(cur);continue}
+    if(m){cur={no:+m[1],price:hargaAngka(m[2])||3000,entries:[]};out.push(cur);continue}
     if(/waktu|wib/i.test(l)&&!/\d{1,2}[.:]\d{2}/.test(l))continue;
     if(!cur){bad.push(l);continue}
     const bk=/booking/i.test(l);const clean=l.replace(/\(?\s*booking\s*\)?/ig,'').trim();
@@ -502,8 +524,8 @@ $('#setBtn').addEventListener('click',()=>{refreshSet();open('#mSet')});
 $('#optClean').addEventListener('change',e=>{opt.clean=e.target.checked;LS.set('jr_opt',opt)});
 $('#optVib').addEventListener('change',e=>{opt.vib=e.target.checked;LS.set('jr_opt',opt)});
 $('#cpGo').addEventListener('click',async()=>{
-  if(FB){const p=$('#cp').value;if(p.length<6){toast('Password Firebase min. 6 karakter');return}
-    try{await FB.currentUser.updatePassword(p);toast('Password tim diganti — beri tahu anggota tim');$('#cp').value=''}catch(e){toast('Keluar lalu masuk lagi, kemudian coba ganti password')}return}const u=$('#cu').value.trim(),p=$('#cp').value;if(u.length<3||p.length<4){toast('Username min. 3 huruf, password min. 4 karakter');return}await saveAuth({u,h:await hash(u,p)});try{sessionStorage.setItem('jr_s',auth.h)}catch(e){}toast('Login baru disimpan');$('#cp').value=''});
+  if(FB){const p=$('#cp').value;if(p.length<6){toast('Password Firebase minimal 6 karakter');return}
+    try{await FB.currentUser.updatePassword(p);toast('Password tim diganti — beri tahu anggota tim');$('#cp').value=''}catch(e){toast('Keluar lalu masuk lagi, kemudian coba ganti password')}return}const u=$('#cu').value.trim(),p=$('#cp').value;if(u.length<3||p.length<4){toast('Username minimal 3 huruf, password minimal 4 karakter');return}await saveAuth({u,h:await hash(u,p)});try{sessionStorage.setItem('jr_s',auth.h)}catch(e){}toast('Login baru disimpan');$('#cp').value=''});
 $('#bkCopy').addEventListener('click',()=>copy(JSON.stringify(accs),'Kode cadangan disalin'));
 $('#bkLoad').addEventListener('click',()=>{try{const d=JSON.parse($('#bkTxt').value);if(!Array.isArray(d))throw 0;
   d.forEach(x=>{if(x&&x.id&&x.no!=null){const a={id:String(x.id),no:+x.no,price:String(x.price||''),note:String(x.note||''),off:!!x.off,entries:(x.entries||[]).filter(e=>e&&e.start&&e.end).map(e=>({id:String(e.id||uid()),name:String(e.name||''),start:+e.start,end:+e.end}))};
