@@ -214,17 +214,9 @@ textarea{min-height:140px;resize:vertical;line-height:1.45}
         <ul class="rows hidden" id="hList"></ul>
         <div class="selbar hidden" data-s="h"><button data-sa>Pilih semua</button><button data-sd class="del">Hapus terpilih</button><button data-sx>Batal</button></div></div>
 
-      <!-- NOTA -->
-      <div class="box"><div class="bh"><h3>Riwayat rental selesai</h3><button class="pick" data-sp="n">Pilih</button></div>
-        <p class="hint">Jadwal yang dihapus dari kartu jam 09.00 WIB tersimpan di sini sampai Anda hapus sendiri.</p>
-        <select id="notaDay" aria-label="Pilih tanggal nota"></select>
-        <ul class="nota" id="nota"></ul>
-        <div class="selbar hidden" data-s="n"><button data-sa>Pilih semua</button><button data-sd class="del">Hapus terpilih</button><button data-sx>Batal</button></div>
-        <div class="acts"><button class="btn" id="notaCopy">Salin riwayat</button><button class="btn pri" id="notaDl">Unduh riwayat</button></div></div>
-
       <!-- TOP 5 MINGGUAN -->
       <div class="box"><div class="bh"><h3>Top 5 penyewa mingguan</h3><button class="pick" data-sp="w">Pilih</button></div>
-        <p class="hint">Minggu dihitung Senin sampai Minggu. Ketuk minggu di riwayat untuk melihat peringkatnya.</p>
+        <p class="hint">Peringkat berdasarkan total jam rental. Minggu dihitung Senin sampai Minggu. Ketuk minggu di riwayat untuk melihat peringkatnya.</p>
         <p class="wk" id="wkLbl"></p>
         <ol class="top" id="top5"></ol>
         <h4 class="sub2">Riwayat minggu</h4>
@@ -241,7 +233,6 @@ textarea{min-height:140px;resize:vertical;line-height:1.45}
       <div class="box"><h3>Unduh data</h3><p class="hint">File CSV bisa dibuka di Excel atau Google Sheets. Cadangan lengkap berupa file JSON.</p>
         <div class="dl">
           <button class="btn pri" id="dlHarian">Unduh grafik harian (per akun)</button>
-          <button class="btn" id="dlAll">Unduh semua riwayat rental</button>
           <button class="btn" id="dlTop">Unduh top 5 mingguan</button>
           <button class="btn" id="dlMon">Unduh grafik bulanan (per hari)</button>
           <button class="btn" id="dlJson">Unduh cadangan lengkap</button>
@@ -667,7 +658,12 @@ const weekKey=k=>addDays(k,-((dUTC(k).getUTCDay()+6)%7)); /* Senin minggu itu */
 function weekLbl(wk){const e=addDays(wk,6),a=dUTC(wk),b=dUTC(e);return a.getUTCDate()+(a.getUTCMonth()!==b.getUTCMonth()?' '+BLN[a.getUTCMonth()]:'')+' – '+b.getUTCDate()+' '+BLN[b.getUTCMonth()]+' '+b.getUTCFullYear()}
 function allOrders(){const out=[];for(const d in rekap)for(const id in rekap[d]){const r=rekap[d][id];if(r&&r.start)out.push({id,day:d,...r})}return out.sort((a,b)=>a.start-b.start)}
 const sumDays=days=>Object.values(days||{}).reduce((t,x)=>({n:t.n+(+x.n||0),jam:t.jam+(+x.jam||0),rp:t.rp+(+x.rp||0)}),{n:0,jam:0,rp:0});
-function topOf(wk){const c={};Object.values((lap.mingguan[wk]||{}).days||{}).forEach(m=>{for(const n in m){const k=n.trim().toLowerCase();if(!c[k])c[k]={nama:n.trim(),x:0};c[k].x+=+m[n]||0}});return Object.values(c).sort((a,b)=>b.x-a.x||a.nama.localeCompare(b.nama))}
+/* jam & jumlah sewa per penyewa dalam satu hari: {nama:{jam,n}} */
+function namaJam(os){const nm={};os.forEach(o=>{const k=String(o.name||'').trim();if(!k||!o.start)return;nm[k]=nm[k]||{jam:0,n:0};nm[k].jam=Math.round((nm[k].jam+jamOf(o))*100)/100;nm[k].n++});return nm}
+/* TOP PENYEWA MINGGUAN: diurutkan dari TOTAL JAM rental terbanyak */
+function topOf(wk){const c={};Object.values((lap.mingguan[wk]||{}).days||{}).forEach(m=>{for(const n in m){const k=n.trim().toLowerCase(),v=m[n];if(!c[k])c[k]={nama:n.trim(),jam:0,x:0};
+  if(typeof v==='number')c[k].x+=v;else{c[k].jam+=+v.jam||0;c[k].x+=+v.n||0}}});
+  return Object.values(c).sort((a,b)=>b.jam-a.jam||b.x-a.x||a.nama.localeCompare(b.nama))}
 
 /* --- simpan laporan: Firebase / Claude / HP ini --- */
 function lapSave(kind,key,val,sub){
@@ -693,9 +689,12 @@ function prosesRekap(){
       const os=Object.values(rekap[d]||{}).filter(o=>o&&o.start);if(!os.length)return;
       const v={n:os.length,jam:Math.round(os.reduce((s,o)=>s+jamOf(o),0)*100)/100,rp:os.reduce((s,o)=>s+(+o.total||0),0)};
       const ak={};os.forEach(o=>{const k=String(o.no);ak[k]=ak[k]||{jam:0,n:0};ak[k].jam=Math.round((ak[k].jam+jamOf(o))*100)/100;ak[k].n++});v.akun=ak;
-      const nm={};os.forEach(o=>{const k=String(o.name||'').trim();if(k)nm[k]=(nm[k]||0)+1});
+      const nm=namaJam(os);
       lapSave('harian',d,v);lapSave('bulanan',d.slice(0,7),{n:v.n,jam:v.jam,rp:v.rp},d);lapSave('mingguan',weekKey(d),nm,d);lapSave('meta',d,Date.now());baru++;
     });
+    Object.keys(lap.mingguan).forEach(wk=>{const ds=(lap.mingguan[wk]||{}).days||{};Object.keys(ds).forEach(d=>{
+      const m=ds[d];if(!m||!Object.values(m).some(v=>typeof v==='number')||!rekap[d])return;
+      const nm=namaJam(Object.values(rekap[d]));if(Object.keys(nm).length){lapSave('mingguan',wk,nm,d);baru++}})});
     /* data harian lama yang belum punya rincian per akun dilengkapi dari riwayat */
     Object.keys(lap.harian).forEach(d=>{const h=lap.harian[d];if(h.akun||!rekap[d])return;const ak={};
       Object.values(rekap[d]).forEach(o=>{if(!o||!o.start)return;const k=String(o.no);ak[k]=ak[k]||{jam:0,n:0};ak[k].jam=Math.round((ak[k].jam+jamOf(o))*100)/100;ak[k].n++});
@@ -742,27 +741,14 @@ function renderLap(){
   $('#hList').classList.toggle('hidden',!selOn.h);
   $('#hList').innerHTML=selOn.h?(hd.length?hd.map(k=>`<li>${ck('h',k)}<span>${dayLbl(k,1)}<small>${+lap.harian[k].n||0} pesanan</small></span><b class="num">${fmtJam(+lap.harian[k].jam||0)} jam</b></li>`).join(''):'<li class="kosong">Belum ada data harian.</li>'):'';
 
-  // NOTA (hanya hari yang sudah direkap jam 09.00)
-  const nd=Object.keys(rekap).filter(d=>lap.meta[d]&&Object.keys(rekap[d]||{}).length).sort().reverse();
-  if(lapDay&&nd.includes(lapDay))notaKey=lapDay;
-  if(!nd.includes(notaKey))notaKey=nd[0]||null;
-  $('#notaDay').innerHTML=nd.length?nd.map(d=>`<option value="${d}"${d===notaKey?' selected':''}>${dayLbl(d,1)} (${Object.keys(rekap[d]).length} rental)</option>`).join(''):'<option>Belum ada riwayat</option>';
-  $('#notaDay').disabled=!nd.length;
-  const os=notaKey?Object.entries(rekap[notaKey]||{}).map(([id,r])=>({id,day:notaKey,...r})).filter(o=>o.start).sort((a,b)=>a.start-b.start):[];
-  notaSel=os;
-  $('#nota').innerHTML=os.length?os.map((o,i)=>{const selesai=o.end<=now;
-      return `<li>${selesai?ck('n',notaKey+'|'+o.id):selOn.n?'<span style="width:18px"></span>':''}<span class="nn num">${i+1}</span><div><b>Akun ${esc(o.no)} · ${esc(o.name)}</b><small class="num">${hm(o.start)} – ${hm(o.end)} · ${dur(o.end-o.start)}${selesai?'':' · masih berjalan'}</small></div><span class="nr num">${esc(rp(o.total))}</span></li>`}).join('')
-    +`<li class="sum"><span></span><div><b>Total ${os.length} rental</b></div><span class="nr num">${esc(rp(os.reduce((s,o)=>s+(+o.total||0),0)))}</span></li>`
-    :'<li class="kosong">Riwayat muncul setelah rekap jam 09.00 WIB.</li>';
-
   // TOP 5 MINGGUAN
   const wks=Object.keys(lap.mingguan).sort().reverse();
   if(!wks.includes(lapWeek))lapWeek=wks[0]||null;
   $('#wkLbl').textContent=lapWeek?'Minggu '+weekLbl(lapWeek):'';
-  const t5=lapWeek?topOf(lapWeek).slice(0,5):[],tmax=Math.max(1,...t5.map(x=>x.x));
-  $('#top5').innerHTML=t5.length?t5.map((x,i)=>`<li><span class="r num">${i+1}</span><span class="nm">${esc(x.nama)}</span><span class="c num">${x.x} kali</span><span class="ln"><i style="width:${(x.x/tmax*100).toFixed(1)}%"></i></span></li>`).join(''):'<li class="kosong">Belum ada data. Peringkat terisi setelah rekap jam 09.00 WIB.</li>';
-  $('#wkList').innerHTML=wks.length?wks.map(k=>{const t=topOf(k),n=t.reduce((s,x)=>s+x.x,0);
-      return `<li class="${k===lapWeek?'on':''}" data-wk="${k}">${ck('w',k)}<span>${weekLbl(k)}<small>${t[0]?'#1 '+esc(t[0].nama)+' · ':''}${t.length} penyewa</small></span><b class="num">${n} sewa</b></li>`}).join(''):'<li class="kosong">Riwayat minggu tersimpan di sini sampai Anda hapus.</li>';
+  const t5=lapWeek?topOf(lapWeek).slice(0,5):[],tmax=Math.max(1,...t5.map(x=>x.jam));
+  $('#top5').innerHTML=t5.length?t5.map((x,i)=>`<li><span class="r num">${i+1}</span><span class="nm">${esc(x.nama)} <small style="color:var(--mute)">· ${x.x} sewa</small></span><span class="c num">${fmtJam(x.jam)} jam</span><span class="ln"><i style="width:${(x.jam/tmax*100).toFixed(1)}%"></i></span></li>`).join(''):'<li class="kosong">Belum ada data. Peringkat terisi setelah rekap jam 09.00 WIB.</li>';
+  $('#wkList').innerHTML=wks.length?wks.map(k=>{const t=topOf(k),n=t.reduce((s,x)=>s+x.jam,0);
+      return `<li class="${k===lapWeek?'on':''}" data-wk="${k}">${ck('w',k)}<span>${weekLbl(k)}<small>${t[0]?'#1 '+esc(t[0].nama)+' · ':''}${t.length} penyewa</small></span><b class="num">${fmtJam(n)} jam</b></li>`}).join(''):'<li class="kosong">Riwayat minggu tersimpan di sini sampai Anda hapus.</li>';
 
   // BULANAN
   /* TOTAL JAM PER BULAN: dibandingkan antar bulan, bulan tertinggi = high season */
@@ -789,7 +775,6 @@ $('#mPrev').addEventListener('click',()=>{lapMonth=shiftMonth(lapMonth,-1);lapDa
 $('#mNext').addEventListener('click',()=>{lapMonth=shiftMonth(lapMonth,1);lapDay=null;renderLap()});
 $('#chart').addEventListener('click',e=>{const b=e.target.closest('.bar');if(b){lapDay=b.dataset.k;renderLap()}});
 $('#hDay').addEventListener('change',e=>{hKey=e.target.value;lapDay=null;renderLap()});
-$('#notaDay').addEventListener('change',e=>{notaKey=e.target.value;lapDay=null;SEL.n.clear();renderLap()});
 $('#wkList').addEventListener('click',e=>{if(e.target.closest('.ck'))return;const li=e.target.closest('[data-wk]');if(li){lapWeek=li.dataset.wk;renderLap()}});
 
 /* pilih / pilih semua / hapus terpilih */
@@ -816,10 +801,6 @@ $('#vLap').addEventListener('click',e=>{
 });
 
 /* NOTA: salin untuk WhatsApp & unduh */
-$('#notaCopy').addEventListener('click',()=>{if(!notaSel.length){toast('Belum ada riwayat');return}
-  const t=('RIWAYAT RENTAL '+dayLbl(notaKey,1)).toUpperCase()+'\n'+notaSel.map((o,i)=>`${i+1}. Akun ${o.no} - ${o.name} | ${hm(o.start)}-${hm(o.end)} | ${rp(o.total)}`).join('\n')+`\nTOTAL: ${rp(notaSel.reduce((s,o)=>s+(+o.total||0),0))}`;
-  copy(t,'Nota disalin')});
-$('#notaDl').addEventListener('click',()=>{if(!notaSel.length){toast('Belum ada riwayat');return}unduh('nota-'+notaKey+'.csv',csv(ordRows(notaSel)))});
 
 /* UNDUH (CSV pakai titik koma agar rapi di Excel Indonesia) */
 function csv(rows){return '﻿'+rows.map(r=>r.map(c=>{c=String(c??'');return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\r\n')}
@@ -831,8 +812,7 @@ const ordRows=os=>[['Tanggal','Jam mulai','Jam selesai','Akun','Penyewa','Durasi
 $('#dlHarian').addEventListener('click',()=>{const rows=[['Tanggal','Akun','Total jam rental','Jumlah pesanan']];
   Object.keys(lap.harian).sort().forEach(k=>{const h=lap.harian[k];Object.entries(h.akun||{}).sort((a,b)=>b[1].jam-a[1].jam).forEach(([no,x])=>rows.push([k,'Akun '+no,fmtJam(x.jam),x.n]));rows.push([k,'Semua akun',fmtJam(+h.jam||0),+h.n||0])});
   unduh('grafik-harian.csv',csv(rows))});
-$('#dlAll').addEventListener('click',()=>unduh('semua-nota.csv',csv(ordRows(allOrders()))));
-$('#dlTop').addEventListener('click',()=>{const rows=[['Minggu','Peringkat','Nama penyewa','Jumlah rental']];Object.keys(lap.mingguan).sort().forEach(k=>topOf(k).slice(0,5).forEach((x,i)=>rows.push([weekLbl(k),i+1,x.nama,x.x])));unduh('top5-mingguan.csv',csv(rows))});
+$('#dlTop').addEventListener('click',()=>{const rows=[['Minggu','Peringkat','Nama penyewa','Total jam rental','Jumlah sewa']];Object.keys(lap.mingguan).sort().forEach(k=>topOf(k).slice(0,5).forEach((x,i)=>rows.push([weekLbl(k),i+1,x.nama,fmtJam(x.jam),x.x])));unduh('top5-mingguan.csv',csv(rows))});
 $('#dlMon').addEventListener('click',()=>{const rows=[['Tanggal','Total jam rental seluruh akun','Jumlah pesanan']];
   Object.keys(lap.bulanan).sort().forEach(k=>{const ds=lap.bulanan[k].days||{};Object.keys(ds).sort().forEach(d=>rows.push([d,fmtJam(+ds[d].jam||0),+ds[d].n||0]));const t=sumDays(ds);rows.push(['Total '+monthLbl(k),fmtJam(t.jam),t.n])});
   unduh('grafik-bulanan.csv',csv(rows))});
