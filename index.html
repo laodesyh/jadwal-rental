@@ -87,7 +87,7 @@ textarea{min-height:140px;resize:vertical;line-height:1.45}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .ctop{display:flex;align-items:center;gap:8px}
-.ttl{background:none;border:0;padding:0;text-align:left;font-weight:800;font-size:15px;letter-spacing:-.01em;color:light-dark(#1f5be0,#6b97ff)}
+.ttl{background:none;border:0;padding:0;text-align:left;font-weight:800;font-size:19px;letter-spacing:-.01em;color:light-dark(#1f5be0,#6b97ff);-webkit-text-stroke:.3px currentColor}
 .ttl small{font-weight:600;color:var(--mute);font-size:12px;margin-left:4px}
 .pill{margin-left:auto;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap}
 .pill.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
@@ -178,6 +178,7 @@ button:active{transform:scale(.94);filter:brightness(1.15)}
 
 <div class="mod hidden" id="mSet"><div class="sheet">
   <h3>Pengaturan</h3><p class="hint" id="stMode"></p>
+  <button class="btn pri full hidden" id="oldUp" style="margin-top:12px">Pindahkan data lama dari HP ini ke online</button>
   <div class="sec"><h4>Salin jadwal untuk WhatsApp</h4><p class="hint">Format seperti catatan biasa, status ✅ dan (booking) terisi otomatis.</p>
     <pre class="wa" id="waTxt"></pre><div class="acts"><button class="btn pri" id="waCopy">Salin teks</button></div></div>
   <div class="sec"><h4>Impor dari teks jadwal</h4><p class="hint">Tempel catatan lama, mis. “JADWAL AKUN 6 (RP3K)” lalu baris “10.16 - 11.16 ryan” atau “andika 24 jam - minggu 20.40”. Jam dianggap hari ini (WIB).</p>
@@ -197,6 +198,27 @@ button:active{transform:scale(.94);filter:brightness(1.15)}
 </div></div>
 <div id="toast" class="hidden"></div>
 
+<!-- Firebase: database online agar semua HP tersinkron -->
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* =====================================================================
+   PENGATURAN FIREBASE  ->  tempel config dari Firebase Console di sini.
+   Selama masih kosong, data hanya tersimpan di HP masing-masing.
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDFU2iIyDXbLTD7XYfKOharO_9czI_yFDU",
+  authDomain: "jadwal-rental.firebaseapp.com",
+  projectId: "jadwal-rental",
+  storageBucket: "jadwal-rental.firebasestorage.app",
+  messagingSenderId: "420729923786",
+  appId: "1:420729923786:web:99becde64537a2e7326c33"
+};
+/* Username login otomatis ditambah domain ini menjadi email Firebase.
+   Contoh: username "admin"  ->  akun Firebase "admin@jadwal.app"        */
+const DOMAIN_LOGIN = "jadwal.app";
+</script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -220,7 +242,7 @@ function dur(ms){ms=Math.max(0,ms);const m=Math.round(ms/MIN);const d=Math.floor
 function durWA(ms){const h=Math.round(ms/HR);return h%24===0&&h>=48?(h/24)+'h':h+' jam'}
 
 /* ===== State ===== */
-let accs=[], auth=null, DB=null, filter='all', editAcc=null, editEnt=null, durMs=HR;
+let accs=[], auth=null, DB=null, FB=null, filter='all', editAcc=null, editEnt=null, durMs=HR;
 let opt=LS.get('jr_opt',{clean:true,vib:true});
 const st=e=>{const n=Date.now();return n<e.start?'book':n<e.end?'use':'done'};
 
@@ -234,14 +256,26 @@ function persist(a){
 function removeAcc(id){accs=accs.filter(a=>a.id!==id);if(DB)queue(id,()=>DB.doc('akun/'+id).delete());else LS.set('jr_accs',accs);render()}
 async function saveAuth(a){auth=a;if(DB)await DB.doc('config/login').set(a);else LS.set('jr_login',a)}
 
+function listen(){DB.collection('akun').onSnapshot(sn=>{accs=sn.docs.map(d=>{const v=d.data();return{...v,id:v.id||d.id,entries:(v.entries||[]).map(e=>({...e}))}});render()},()=>toast('Koneksi data terputus'))}
+const fbOn=()=>!!(FIREBASE_CONFIG.apiKey&&window.firebase);
+const toEmail=u=>u.includes('@')?u.trim():u.trim().toLowerCase()+'@'+DOMAIN_LOGIN;
 async function initStore(){
+  /* 1) Firebase: satu login & data sama untuk semua HP */
+  if(fbOn()){
+    try{
+      firebase.initializeApp(FIREBASE_CONFIG);FB=firebase.auth();DB=firebase.firestore();
+      const user=await new Promise(r=>{const off=FB.onAuthStateChanged(u=>{off();r(u)})});
+      if(user){listen();return 'in'}
+      return 'fb';
+    }catch(e){FB=null;DB=null;toast('Firebase gagal dimuat, cek config')}
+  }
+  /* 2) Penyimpanan bawaan Claude (jika dibuka dari link Claude) */
   let db=null;
   try{if(window.claude&&claude.use)db=await Promise.race([claude.use('db'),new Promise(r=>setTimeout(()=>r(null),9000))])}catch(e){db=null}
   if(db){
     try{
       const s=await db.doc('config/login').get();
-      DB=db;auth=s.exists?s.data():null;
-      DB.collection('akun').onSnapshot(sn=>{accs=sn.docs.map(d=>{const v=d.data();return{...v,id:v.id||d.id,entries:(v.entries||[]).map(e=>({...e}))}});render()},()=>toast('Koneksi data terputus'));
+      DB=db;auth=s.exists?s.data():null;listen();
     }catch(e){DB=null}
   }
   if(!DB){auth=LS.get('jr_login',null);accs=LS.get('jr_accs',[])}
@@ -250,6 +284,7 @@ async function initStore(){
 /* ===== Login ===== */
 async function hash(u,p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u.trim().toLowerCase()+'::'+p+'::jadwal-rental'));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function setupLoginUI(){
+  if(FB){$('#ltitle').textContent='Masuk tim';$('#lsub').textContent='Gunakan username dan password tim yang sama di semua HP.';$('#lp2wrap').classList.add('hidden');$('#lbtn').textContent='Masuk';$('#lbtn').disabled=false;return}
   const first=!auth;
   $('#ltitle').textContent=first?'Buat akun admin':'Masuk admin';
   $('#lsub').textContent=first?'Pertama kali dipakai: tentukan username dan password untuk mengelola jadwal.':'Masukkan username dan password untuk membuka jadwal.';
@@ -257,10 +292,14 @@ function setupLoginUI(){
   $('#lbtn').textContent=first?'Buat & masuk':'Masuk';$('#lbtn').disabled=false;
 }
 function sessOK(){try{return sessionStorage.getItem('jr_s')===auth?.h}catch(e){return false}}
-function enter(){try{sessionStorage.setItem('jr_s',auth.h)}catch(e){}$('#login').classList.add('hidden');$('#app').classList.remove('hidden');render();
+function enter(){try{if(auth)sessionStorage.setItem('jr_s',auth.h)}catch(e){}$('#login').classList.add('hidden');$('#app').classList.remove('hidden');render();
   /* TOMBOL BACK: siapkan riwayat */ history.replaceState({v:'base'},'');history.pushState({v:'home'},'')}
 $('#lform').addEventListener('submit',async ev=>{
   ev.preventDefault();const u=$('#lu').value.trim(),p=$('#lp').value;$('#lerr').textContent='';
+  if(FB){$('#lbtn').disabled=true;$('#lbtn').textContent='Memeriksa…';
+    try{await FB.signInWithEmailAndPassword(toEmail(u),p);listen();enter()}
+    catch(e){$('#lerr').textContent=/network/i.test(e.code||'')?'Tidak ada koneksi internet.':'Username atau password salah.'}
+    $('#lbtn').disabled=false;$('#lbtn').textContent='Masuk';return}
   if(!auth){
     if(u.length<3||p.length<4){$('#lerr').textContent='Username min. 3 huruf, password min. 4 karakter.';return}
     if(p!==$('#lp2').value){$('#lerr').textContent='Password tidak sama.';return}
@@ -457,24 +496,31 @@ $('#impGo').addEventListener('click',()=>{
 });
 
 /* ===== Pengaturan ===== */
-function refreshSet(){$('#waTxt').textContent=waText();$('#optClean').checked=opt.clean;$('#optVib').checked=opt.vib;$('#cu').value=auth?.u||'';$('#cp').value='';
-  $('#stMode').textContent=DB?'Data tersimpan online dan tersinkron di semua perangkat yang membuka halaman ini.':'Data tersimpan di browser perangkat ini saja. Gunakan cadangan untuk memindahkan data.'}
+function refreshSet(){$('#waTxt').textContent=waText();$('#optClean').checked=opt.clean;$('#optVib').checked=opt.vib;$('#cu').value=FB?(FB.currentUser?.email||'').split('@')[0]:auth?.u||'';$('#cu').disabled=!!FB;$('#oldUp').classList.toggle('hidden',!(FB&&LS.get('jr_accs',[]).length));$('#cp').value='';
+  $('#stMode').textContent=FB?'Online (Firebase): login dan jadwal sama di semua HP tim, berubah real-time.':DB?'Data tersimpan online dan tersinkron di semua perangkat yang membuka halaman ini.':'Data tersimpan di browser perangkat ini saja. Gunakan cadangan untuk memindahkan data.'}
 $('#setBtn').addEventListener('click',()=>{refreshSet();open('#mSet')});
 $('#optClean').addEventListener('change',e=>{opt.clean=e.target.checked;LS.set('jr_opt',opt)});
 $('#optVib').addEventListener('change',e=>{opt.vib=e.target.checked;LS.set('jr_opt',opt)});
-$('#cpGo').addEventListener('click',async()=>{const u=$('#cu').value.trim(),p=$('#cp').value;if(u.length<3||p.length<4){toast('Username min. 3 huruf, password min. 4 karakter');return}await saveAuth({u,h:await hash(u,p)});try{sessionStorage.setItem('jr_s',auth.h)}catch(e){}toast('Login baru disimpan');$('#cp').value=''});
+$('#cpGo').addEventListener('click',async()=>{
+  if(FB){const p=$('#cp').value;if(p.length<6){toast('Password Firebase min. 6 karakter');return}
+    try{await FB.currentUser.updatePassword(p);toast('Password tim diganti — beri tahu anggota tim');$('#cp').value=''}catch(e){toast('Keluar lalu masuk lagi, kemudian coba ganti password')}return}const u=$('#cu').value.trim(),p=$('#cp').value;if(u.length<3||p.length<4){toast('Username min. 3 huruf, password min. 4 karakter');return}await saveAuth({u,h:await hash(u,p)});try{sessionStorage.setItem('jr_s',auth.h)}catch(e){}toast('Login baru disimpan');$('#cp').value=''});
 $('#bkCopy').addEventListener('click',()=>copy(JSON.stringify(accs),'Kode cadangan disalin'));
 $('#bkLoad').addEventListener('click',()=>{try{const d=JSON.parse($('#bkTxt').value);if(!Array.isArray(d))throw 0;
   d.forEach(x=>{if(x&&x.id&&x.no!=null){const a={id:String(x.id),no:+x.no,price:String(x.price||''),note:String(x.note||''),off:!!x.off,entries:(x.entries||[]).filter(e=>e&&e.start&&e.end).map(e=>({id:String(e.id||uid()),name:String(e.name||''),start:+e.start,end:+e.end}))};
     const i=accs.findIndex(y=>y.id===a.id);if(i>=0)accs[i]=a;else accs.push(a);persist(a)}});
   render();toast('Data dipulihkan');$('#bkTxt').value=''}catch(e){toast('Kode cadangan tidak valid')}});
-$('#logout').addEventListener('click',()=>{try{sessionStorage.removeItem('jr_s')}catch(e){}location.reload()});
+$('#logout').addEventListener('click',async()=>{try{sessionStorage.removeItem('jr_s')}catch(e){}if(FB)await FB.signOut();location.reload()});
+$('#oldUp').addEventListener('click',()=>{const old=LS.get('jr_accs',[]);let n=0;
+  old.forEach(x=>{if(!x||!x.id)return;let a=accs.find(y=>+y.no===+x.no);
+    if(!a){a={id:x.id,no:+x.no,price:x.price||'',note:x.note||'',off:!!x.off,entries:[]};accs.push(a)}
+    (x.entries||[]).forEach(e=>{if(!a.entries.some(y=>y.start===e.start&&y.end===e.end&&y.name===e.name)){a.entries.push({id:e.id||uid(),name:e.name,start:+e.start,end:+e.end});n++}});persist(a)});
+  LS.set('jr_accs',[]);render();refreshSet();toast(n+' jadwal lama dipindah ke online')});
 
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hidden'),3200)}
 
 /* ===== Mulai ===== */
 tick();
-initStore().then(()=>{setupLoginUI();if(auth&&sessionOKSafe())enter();});
+initStore().then(r=>{setupLoginUI();if(r==='in'||(!FB&&auth&&sessionOKSafe()))enter();});
 function sessionOKSafe(){return sessOK()}
 }
 </script>
